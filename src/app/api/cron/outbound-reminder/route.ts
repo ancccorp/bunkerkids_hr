@@ -18,6 +18,7 @@ export async function GET(req: Request) {
   const date = kstToday();
   const { channel } = slackConfig();
   const msg = await slackPost({ channel, text: reminderText(date) });
-  if (msg.ts) await saveSlackPrompt(msg.ts, channel, date, kstStamp());
+  // DM(U…)으로 보내면 실제 대화 ID(D…)가 돌아온다: 답장은 그 ID 로 오므로 그것을 저장한다
+  if (msg.ts) await saveSlackPrompt(msg.ts, msg.channel ?? channel, date, kstStamp());
   return NextResponse.json({ ok: true, date });
 }

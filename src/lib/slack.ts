@@ -6,7 +6,8 @@ import { CHANNELS, CHANNEL_NAME, type Channel } from "./ta";
  * Slack 연동 (아웃바운드 발송 수 입력).
  *  SLACK_BOT_TOKEN       봇 토큰 (xoxb-…, 권한: chat:write, channels:history 또는 groups:history)
  *  SLACK_SIGNING_SECRET  앱 Basic Information › Signing Secret
- *  SLACK_CHANNEL_ID      알림을 보낼 채널 ID (C…). 봇을 채널에 초대해야 한다
+ *  SLACK_CHANNEL_ID      알림을 보낼 곳. 채널 ID(C…, 봇 초대 필요) 또는 받는 사람의 사용자 ID(U…, 봇 DM)
+ *                        DM 이면 im:history 권한과 message.im 이벤트, App Home 의 메시지 탭이 필요하다
  *  CRON_SECRET           Vercel Cron 이 알림 API 를 부를 때 쓰는 비밀값
  */
 export function slackConfig() {
@@ -38,7 +39,7 @@ export async function slackPost(payload: { channel: string; text: string; thread
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(10000),
   });
-  const json = (await res.json()) as { ok: boolean; ts?: string; error?: string };
+  const json = (await res.json()) as { ok: boolean; ts?: string; channel?: string; error?: string };
   if (!json.ok) throw new Error(`Slack 오류: ${json.error ?? res.status}`);
   return json;
 }

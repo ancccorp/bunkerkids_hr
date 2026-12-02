@@ -78,7 +78,7 @@ export default async function TaSettingsPage({ searchParams }: { searchParams: P
           <ul className="mt-4 space-y-1.5 text-sm">
             <Check ok={!!slack.token}>SLACK_BOT_TOKEN (봇 토큰, xoxb-…)</Check>
             <Check ok={!!slack.secret}>SLACK_SIGNING_SECRET</Check>
-            <Check ok={!!slack.channel}>SLACK_CHANNEL_ID (알림 채널, C…)</Check>
+            <Check ok={!!slack.channel}>SLACK_CHANNEL_ID (채널 ID C… 또는 DM 받을 사람의 사용자 ID U…)</Check>
             <Check ok={!!process.env.CRON_SECRET}>CRON_SECRET (예약 알림 보호용 임의 문자열)</Check>
           </ul>
           <ol className="mt-5 list-decimal space-y-1.5 pl-5 text-sm text-ink-600">
@@ -88,7 +88,7 @@ export default async function TaSettingsPage({ searchParams }: { searchParams: P
               Event Subscriptions 켜기 › Request URL: <code className="break-all">{origin}/api/slack/events</code> › Subscribe to bot events:{" "}
               <code>message.channels</code> (비공개면 <code>message.groups</code>)
             </li>
-            <li>알림 받을 채널에 봇 초대 (/invite @앱이름), 채널 ID 복사</li>
+            <li>채널로 받기: 채널에 봇 초대 (/invite @앱이름) 후 채널 ID 복사. DM으로 받기: 받을 사람의 프로필 › ⋮ › 멤버 ID 복사, <code>im:history</code> 권한과 <code>message.im</code> 이벤트 추가, App Home › Messages Tab 켜기</li>
             <li>Vercel › Settings › Environment Variables (Production)에 위 4개 값 넣고 다시 배포</li>
           </ol>
           <p className="mt-3 text-[13px] text-ink-500">

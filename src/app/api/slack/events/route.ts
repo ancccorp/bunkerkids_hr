@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   if (req.headers.get("x-slack-retry-num")) return NextResponse.json({ ok: true });
 
   const ev = payload.event;
-  if (payload.type === "event_callback" && ev?.type === "message" && !ev.subtype && !ev.bot_id && ev.thread_ts && ev.thread_ts !== ev.ts && slackReady()) {
+  if (payload.type === "event_callback" && ev?.type === "message" && (!ev.subtype || ev.subtype === "thread_broadcast") && !ev.bot_id && ev.thread_ts && ev.thread_ts !== ev.ts && slackReady()) {
     after(() => handleReply(ev));
   }
   return NextResponse.json({ ok: true });
