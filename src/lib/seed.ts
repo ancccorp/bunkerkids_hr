@@ -6,7 +6,8 @@ import { DEFAULT_SETTINGS as S } from "./settings-defaults";
 import crypto from "node:crypto";
 import { run } from "./db";
 import { sampleRecruiting } from "./recruiting";
-import { saveApplicants, saveJobs } from "./recruiting-db";
+import { saveApplicants, saveEvents, saveJobs, setOutboundCount } from "./recruiting-db";
+import { sampleOutbound } from "./ta";
 
 const COLORS = ["#f97066", "#9e77ed", "#36bffa", "#fdb022", "#32d583", "#ee46bc", "#6172f3", "#fd853a"];
 
@@ -200,6 +201,8 @@ export async function seed(opts: { demo: boolean } = { demo: true }) {
     const recruit = sampleRecruiting(t);
     await saveJobs(recruit.jobs);
     await saveApplicants(recruit.applicants, `${t} 10:00`);
+    await saveEvents(recruit.events, null);
+    for (const o of sampleOutbound(t)) await setOutboundCount(o.date, o.channel, o.count, "예시", `${o.date} 18:00`);
     await ins(`INSERT INTO recruit_imports (file_name, row_count, applicants, added, moved, removed, config, actor_name, created_at)
          VALUES ('체험판 예시 데이터', ?, ?, ?, 0, 0, '{}', '시스템', ?)`,
       recruit.applicants.length, recruit.applicants.length, recruit.applicants.length, `${t} 10:00`);

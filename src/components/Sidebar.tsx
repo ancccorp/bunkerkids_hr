@@ -57,7 +57,7 @@ export function Sidebar({
   ];
   const admin: Item[] = [
     ...(isAdmin ? [{ href: "/admin", label: "관리자 센터", icon: LayoutDashboard }] : []),
-    ...(isAdmin ? [{ href: "/recruiting", label: "채용 현황", icon: BriefcaseBusiness }] : []),
+    ...(isAdmin ? [{ href: "/recruiting", label: "TA", icon: BriefcaseBusiness }] : []),
     ...(isAdmin ? [{ href: "/people/manage", label: "구성원 관리", icon: UserCog }] : []),
     ...(isAdmin || isApprover ? [{ href: "/time-off/manage", label: "휴가 관리", icon: CalendarCheck }] : []),
     ...(isAdmin ? [{ href: "/settings", label: "설정", icon: Settings }] : []),
@@ -94,7 +94,7 @@ export function Sidebar({
       <Link href="/" className="mb-5 flex items-center gap-2.5 px-2 pt-1">
         <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-ink-900 text-sm font-bold text-white">B</span>
         <span className="leading-tight">
-          <span className="block text-[15px] font-bold">벙커키즈 HR</span>
+          <span className="block text-[15px] font-bold">HR</span>
           <span className="block text-[11px] text-ink-500">{companyName}</span>
         </span>
       </Link>
@@ -114,7 +114,7 @@ export function Sidebar({
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-ink-200 bg-ink-100/90 px-4 py-2.5 backdrop-blur lg:hidden">
         <Link href="/" className="flex items-center gap-2 font-bold">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink-900 text-xs text-white">B</span>
-          벙커키즈 HR
+          HR
         </Link>
         <button className="btn-ghost h-9 w-9 p-0" onClick={() => setOpen(true)} aria-label="메뉴 열기">
           <Menu size={20} />

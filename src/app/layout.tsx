@@ -9,7 +9,7 @@ const pretendard = localFont({
   variable: "--font-pretendard",
 });
 
-export const metadata: Metadata = { title: "벙커키즈 HR", description: "벙커키즈 인사관리시스템" };
+export const metadata: Metadata = { title: "벙커키즈 HR · TA", description: "벙커키즈 인사관리(HR)와 채용(TA)" };
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui";
 
 export const metadata = { title: "서비스 선택 · 벙커키즈" };
 
-/** 로그인 직후: HR 시스템과 채용 현황 중 하나를 고른다. */
+/** 로그인 직후: HR과 TA 중 하나를 고른다. */
 export default async function StartPage() {
   const me = await currentUser();
   const admin = me.role === "admin";
@@ -41,8 +41,8 @@ export default async function StartPage() {
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
               <Users size={22} />
             </span>
-            <h2 className="mt-5 text-xl font-bold">벙커키즈 HR</h2>
-            <p className="mt-1.5 text-sm text-ink-500">공지, 근무, 휴가, 결재, 급여, 증명서</p>
+            <h2 className="mt-5 text-xl font-bold">HR</h2>
+            <p className="mt-1.5 text-sm text-ink-500">공지, 구성원, 근무, 휴가, 결재, 급여, 증명서</p>
             <span className="mt-auto flex items-center gap-1 pt-6 text-sm font-semibold text-ink-900">
               들어가기 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
             </span>
@@ -53,8 +53,8 @@ export default async function StartPage() {
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ffe600] text-ink-900">
                 <BriefcaseBusiness size={22} />
               </span>
-              <h2 className="mt-5 text-xl font-bold">채용 현황</h2>
-              <p className="mt-1.5 text-sm text-ink-500">모든 공고의 파이프라인을 한눈에, 나인하이어 엑셀로 매일 갱신</p>
+              <h2 className="mt-5 text-xl font-bold">TA</h2>
+              <p className="mt-1.5 text-sm text-ink-500">채용 파이프라인, 월·주·일 보고서, 아웃바운드 발송·미팅 퍼널</p>
               <span className="mt-auto flex items-center gap-1 pt-6 text-sm font-semibold text-ink-900">
                 들어가기 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
               </span>
@@ -64,7 +64,7 @@ export default async function StartPage() {
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-100 text-ink-400">
                 <Lock size={20} />
               </span>
-              <h2 className="mt-5 text-xl font-bold text-ink-700">채용 현황</h2>
+              <h2 className="mt-5 text-xl font-bold text-ink-700">TA</h2>
               <p className="mt-1.5 text-sm">지원자 개인정보가 있어 관리자만 볼 수 있어요. 필요하면 관리자에게 권한을 요청해 주세요.</p>
             </div>
           )}

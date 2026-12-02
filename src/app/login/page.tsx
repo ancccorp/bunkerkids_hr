@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="relative hidden overflow-hidden bg-ink-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-2.5 text-lg font-bold">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-ink-900">B</span>
-          벙커키즈 HR
+          벙커키즈
         </div>
         <div>
           <h2 className="text-[34px] font-bold leading-tight tracking-tight">
@@ -37,9 +37,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <br />
             한 번의 로그인으로.
           </h2>
-          <p className="mt-4 max-w-sm text-ink-300">로그인한 뒤 벙커키즈 HR(근무·휴가·급여)과 채용 현황(나인하이어 파이프라인) 중 하나를 골라 들어가요.</p>
+          <p className="mt-4 max-w-sm text-ink-300">로그인한 뒤 HR(근무·휴가·급여)과 TA(채용 파이프라인·아웃바운드) 중 하나를 골라 들어가요.</p>
           <div className="mt-10 grid max-w-md grid-cols-3 gap-3 text-sm">
-            {["전자 결재", "임금명세서", "채용 현황"].map((x) => (
+            {["전자 결재", "임금명세서", "TA 보고서"].map((x) => (
               <div key={x} className="rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-ink-200">
                 {x}
               </div>
@@ -54,7 +54,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2 text-lg font-bold lg:hidden">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-900 text-white">B</span>
-            벙커키즈 HR
+            벙커키즈
           </div>
           <h1 className="text-2xl font-bold tracking-tight">로그인</h1>
           <p className="mb-6 mt-1 text-sm text-ink-500">

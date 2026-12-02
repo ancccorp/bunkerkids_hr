@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { today } from "@/lib/dates";
+import { kstToday } from "@/lib/ta";
 import { lastImport, loadRecruiting } from "@/lib/recruiting-db";
 import { PageShell } from "@/components/ui";
 import { RecruitingDashboard } from "@/components/recruiting/RecruitingDashboard";
@@ -7,7 +7,7 @@ import { RecruitingUpload } from "@/components/recruiting/RecruitingUpload";
 
 export default async function RecruitingPage() {
   await requireAdmin();
-  const t = today();
+  const t = kstToday();
   const [all, last] = await Promise.all([loadRecruiting({ includeClosed: true }), lastImport()]);
   const open = new Set(all.jobs.filter((j) => j.status === "open").map((j) => j.id));
   const jobs = all.jobs.filter((j) => open.has(j.id));
@@ -16,7 +16,7 @@ export default async function RecruitingPage() {
 
   const header = (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="text-[clamp(28px,3.4vw,40px)] font-bold leading-tight tracking-[-0.02em]">벙커키즈 채용 현황</h1>
+      <h1 className="text-[clamp(28px,3.4vw,40px)] font-bold leading-tight tracking-[-0.02em]">채용 파이프라인</h1>
       <div className="flex flex-wrap items-center gap-3">
         <div className="text-right text-[13px] leading-snug text-ink-500">
           {last ? (
@@ -39,7 +39,8 @@ export default async function RecruitingPage() {
 
   return (
     <PageShell>
-      <RecruitingDashboard jobs={jobs} applicants={applicants} today={t} header={header} canEdit />
+      {header}
+      <RecruitingDashboard jobs={jobs} applicants={applicants} today={t} canEdit />
     </PageShell>
   );
 }

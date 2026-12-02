@@ -21,13 +21,11 @@ export function RecruitingDashboard({
   jobs,
   applicants,
   today,
-  header,
   canEdit = false,
 }: {
   jobs: RecruitJob[];
   applicants: RecruitApplicant[];
   today: string;
-  header: React.ReactNode;
   canEdit?: boolean;
 }) {
   const [off, setOff] = useState<Set<string>>(new Set());
@@ -67,7 +65,6 @@ export function RecruitingDashboard({
   if (!jobs.length) {
     return (
       <>
-        {header}
         <div className="card flex flex-col items-center gap-2 px-6 py-16 text-center">
           <p className="text-lg font-semibold">아직 채용 데이터가 없어요</p>
           <p className="max-w-md text-sm text-ink-500">
@@ -88,7 +85,6 @@ export function RecruitingDashboard({
 
   return (
     <>
-      {header}
       <p className="-mt-3 mb-5 text-[15px] text-ink-600">
         공고 {vis.length}개, 진행 중 {active.length}명. {hc ? `목표 ${hc}명 중 ${hired}명 입사 확정이에요.` : `지금까지 ${hired}명 입사 확정이에요.`}
       </p>

@@ -124,7 +124,7 @@ export async function get<T>(sql: string, ...params: Param[]): Promise<T | undef
   return ((await exec(sql, params))[0] as T | undefined) ?? undefined;
 }
 
-const NO_ID = new Set(["settings", "holidays", "notice_reactions", "schema_meta", "login_attempts", "recruit_jobs", "recruit_applicants"]);
+const NO_ID = new Set(["settings", "holidays", "notice_reactions", "schema_meta", "login_attempts", "recruit_jobs", "recruit_applicants", "outbound_counts", "slack_prompts"]);
 
 /** 쓰기 실행. id 컬럼이 있는 테이블의 INSERT 는 새 id 를 돌려준다. */
 export async function run(sql: string, ...params: Param[]): Promise<number> {

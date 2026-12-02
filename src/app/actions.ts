@@ -13,7 +13,9 @@ import { DEFAULT_SETTINGS, setSetting, type SettingKey } from "@/lib/settings";
 import { buildPayslip, certificateSnapshot } from "@/lib/hr";
 import { audit } from "@/lib/audit";
 import { FIELDS, planImport, STAGE_CHOICES, type ImportRow, type StageChoice } from "@/lib/recruiting";
-import { applyImport, lastImport, loadRecruiting, setJobDetails } from "@/lib/recruiting-db";
+import { applyImport, deleteOutboundCount, lastImport, loadRecruiting, setJobDetails, setOutboundCount, setTaSetting } from "@/lib/recruiting-db";
+import { kstStamp, kstToday, type Channel } from "@/lib/ta";
+import { validIcsUrl } from "@/lib/calendar";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k));
@@ -620,7 +622,7 @@ export async function setRole(formData: FormData) {
   refreshAll();
 }
 
-// ── 채용 현황 (나인하이어 엑셀 업로드) ─────────────────────
+// ── TA: 채용 (나인하이어 엑셀 업로드) ─────────────────────
 
 export type RecruitImportInput = {
   fileName: string;
@@ -649,10 +651,10 @@ export async function importRecruiting(input: RecruitImportInput): Promise<Recru
   const columns: Record<string, string> = {};
   for (const f of FIELDS) columns[f.key] = clip(input.columns?.[f.key], 100);
 
-  const stamp = nowStamp();
+  const stamp = kstStamp();
   const plan = await tx(async () => {
     const prev = await loadRecruiting({ includeClosed: true });
-    const p = planImport(prev, rows, stageMap, !!input.full, today());
+    const p = planImport(prev, rows, stageMap, !!input.full, kstToday());
     const old = (await lastImport())?.config.stages ?? {};
     await applyImport(p, {
       fileName: clip(input.fileName) || "업로드", rowCount: Number(input.rowCount) || rows.length,
@@ -673,4 +675,38 @@ export async function updateRecruitJob(formData: FormData) {
   await setJobDetails(id, str(formData, "team").slice(0, 50), headcount);
   await audit(me, "recruit.job", `채용 공고 정보 수정: 목표 ${headcount}명`);
   revalidatePath("/recruiting");
+}
+
+/** 아웃바운드 발송 수: 한 주(7일 × 4채널)를 한 번에 저장. 빈칸은 입력 안 함으로 지운다. */
+export async function saveOutboundWeek(formData: FormData) {
+  const me = await requireAdmin();
+  const stamp = kstStamp();
+  let n = 0;
+  for (const [key, raw] of formData.entries()) {
+    const m = /^n:(\d{4}-\d{2}-\d{2}):(linkedin|remember|referral|headhunter)$/.exec(key);
+    if (!m) continue;
+    const v = String(raw).trim();
+    const channel = m[2] as Channel;
+    if (v === "") await deleteOutboundCount(m[1], channel);
+    else {
+      const count = Math.max(0, Math.min(9999, Math.floor(Number(v)) || 0));
+      await setOutboundCount(m[1], channel, count, me.name, stamp);
+      n++;
+    }
+  }
+  await audit(me, "recruit.outbound", `아웃바운드 발송 수 입력 (웹): ${n}칸`);
+  revalidatePath("/recruiting/outbound");
+}
+
+/** Bob 캘린더의 비공개 iCal 주소 저장 (빈칸이면 연결 해제) */
+export async function saveTaCalendar(formData: FormData) {
+  const me = await requireAdmin();
+  const url = str(formData, "op") === "clear" ? "" : str(formData, "ics");
+  if (!url && str(formData, "op") !== "clear") redirect("/recruiting/settings?error=empty");
+  if (url && !validIcsUrl(url)) redirect("/recruiting/settings?error=ics");
+  await setTaSetting("ta_calendar_ics", url);
+  globalThis.__icsCache = undefined;
+  await audit(me, "recruit.calendar", url ? "TA 캘린더 연결" : "TA 캘린더 연결 해제");
+  revalidatePath("/recruiting", "layout");
+  redirect("/recruiting/settings?saved=1");
 }

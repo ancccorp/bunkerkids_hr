@@ -24,7 +24,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <div className="card w-full max-w-md p-8">
         <Link href="/login" className="mb-8 flex items-center gap-2 text-lg font-bold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-900 text-white">B</span>
-          벙커키즈 HR
+          벙커키즈
         </Link>
 
         {done ? (

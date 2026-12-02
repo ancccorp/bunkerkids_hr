@@ -4,10 +4,11 @@ import { requireAdmin } from "@/lib/auth";
 import { logout } from "@/app/actions";
 import { isDemo } from "@/lib/demo";
 import { Avatar } from "@/components/ui";
+import { TaNav } from "@/components/recruiting/TaNav";
 
-export const metadata = { title: "채용 현황 · 벙커키즈" };
+export const metadata = { title: "TA · 벙커키즈" };
 
-/** 채용 현황은 HR 과 별개 화면: 상단 바만 두고 넓게 쓴다. 지원자 개인정보가 있어 관리자 전용. */
+/** TA 는 HR 과 별개 화면: 상단 바만 두고 넓게 쓴다. 지원자 개인정보가 있어 관리자 전용. */
 export default async function RecruitingLayout({ children }: { children: React.ReactNode }) {
   const me = await requireAdmin();
   return (
@@ -16,7 +17,7 @@ export default async function RecruitingLayout({ children }: { children: React.R
         <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-8">
           <Link href="/recruiting" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-ink-900 text-sm font-bold text-white">B</span>
-            <span className="text-[15px] font-bold">벙커키즈 채용</span>
+            <span className="text-[15px] font-bold">TA</span>
           </Link>
           <div className="flex items-center gap-1">
             <Link href="/start" className="btn-ghost" title="서비스 선택">
@@ -33,6 +34,7 @@ export default async function RecruitingLayout({ children }: { children: React.R
             </form>
           </div>
         </div>
+        <TaNav />
       </header>
       {isDemo() && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">

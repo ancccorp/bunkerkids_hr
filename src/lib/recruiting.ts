@@ -46,6 +46,16 @@ export type RecruitApplicant = {
   stageSince: string;
 };
 
+/** 기간 보고서용 이력. applied: 지원(지원일), stage: 단계 진입(업로드한 날), rejected/withdrawn: 불합격·포기(업로드한 날) */
+export type RecruitEvent = {
+  applicantId: string;
+  jobId: string;
+  source: string;
+  kind: "applied" | "stage" | "rejected" | "withdrawn";
+  stage: Stage;
+  at: string;
+};
+
 /** 엑셀 한 행을 정리한 것. key 는 이메일·연락처를 브라우저에서 해시한 값(원문은 서버로 보내지 않는다). */
 export type ImportRow = { name: string; job: string; step: string; status: string; source: string; applied: string; key: string };
 
@@ -152,6 +162,7 @@ export type ImportPlan = {
   closing: string[]; // 마감 처리할 공고 id
   labels: [string, number][]; // 파일 속 단계 이름과 인원 (많은 순)
   usedStages: Record<string, StageChoice>;
+  events: RecruitEvent[];
   added: number;
   moved: number;
 };
@@ -168,7 +179,10 @@ export function planImport(
   const apps = new Map<string, RecruitApplicant>();
   const jobs = new Map<string, { title: string; first: string }>();
   const labels = new Map<string, number>();
+  const pending: { old?: RecruitApplicant; now: RecruitApplicant }[] = [];
   const used: Record<string, StageChoice> = {};
+  // 처음 올리는 파일은 기준점: 지원 외 단계 이력은 언제 일어났는지 모르므로 남기지 않는다
+  const baseline = prev.applicants.length === 0;
 
   for (const r of rows) {
     const name = r.name.trim();
@@ -200,6 +214,7 @@ export function planImport(
 
     const jobId = jobIdOf(title);
     apps.set(id, { id, jobId, name, stage, stepLabel: label, status, source: r.source.trim(), appliedAt: applied, stageSince });
+    if (!old || old.stage !== stage || old.status !== status || old.jobId !== jobId) pending.push({ old, now: apps.get(id)! });
     const j = jobs.get(jobId) ?? { title, first: applied || today };
     if (applied && applied < j.first) j.first = applied;
     jobs.set(jobId, j);
@@ -222,6 +237,18 @@ export function planImport(
     };
   });
 
+  const events: RecruitEvent[] = [];
+  for (const { old, now } of pending) {
+    if (apps.get(now.id) !== now) continue; // 파일 안 중복 행은 마지막 것만
+    const ev = (kind: RecruitEvent["kind"], stage: Stage, at: string) =>
+      events.push({ applicantId: now.id, jobId: now.jobId, source: now.source, kind, stage, at });
+    if (!old) ev("applied", "applied", now.appliedAt || today);
+    const from = old ? STAGE_INDEX[old.stage] : 0;
+    const to = STAGE_INDEX[now.stage];
+    if (!(baseline && !old)) for (let i = from + 1; i <= to; i++) ev("stage", STAGES[i].key, today);
+    if ((now.status === "rejected" || now.status === "withdrawn") && old?.status !== now.status && !(baseline && !old)) ev(now.status, now.stage, today);
+  }
+
   return {
     jobs: jobList,
     applicants: list,
@@ -230,6 +257,7 @@ export function planImport(
     closing: full ? prev.jobs.filter((j) => !jobs.has(j.id) && j.status !== "closed").map((j) => j.id) : [],
     labels: [...labels].sort((a, b) => b[1] - a[1]),
     usedStages: used,
+    events,
     added: list.filter((a) => !prevA.has(a.id)).length,
     moved: list.filter((a) => {
       const o = prevA.get(a.id);
@@ -241,7 +269,7 @@ export function planImport(
 // ── 체험판 예시 데이터 ─────────────────────────────────
 
 /** 체험판(데모)용 가상 공고·지원자. 이름은 무작위 조합이다. */
-export function sampleRecruiting(today: string): { jobs: RecruitJob[]; applicants: RecruitApplicant[] } {
+export function sampleRecruiting(today: string): { jobs: RecruitJob[]; applicants: RecruitApplicant[]; events: RecruitEvent[] } {
   let seed = 20261130;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
@@ -262,7 +290,7 @@ export function sampleRecruiting(today: string): { jobs: RecruitJob[]; applicant
   const pass = [0.58, 0.45, 0.55, 0.6, 0.8];
   const sur = "김이박최정강조윤장임한오서신권황안송류홍".split("");
   const giv = "민서지현우준윤아하은도영수진태성예린건호소율시".split("");
-  const srcs: [string, number][] = [["원티드", 0.3], ["잡코리아", 0.2], ["사람인", 0.14], ["홈페이지", 0.12], ["리멤버", 0.08], ["지인추천", 0.08], ["헤드헌터", 0.08]];
+  const srcs: [string, number][] = [["원티드", 0.26], ["잡코리아", 0.16], ["사람인", 0.12], ["링크드인", 0.12], ["홈페이지", 0.1], ["리멤버", 0.08], ["지인추천", 0.08], ["헤드헌터", 0.08]];
   const src = () => {
     let x = rnd();
     for (const [n, p] of srcs) if ((x -= p) < 0) return n;
@@ -295,5 +323,21 @@ export function sampleRecruiting(today: string): { jobs: RecruitJob[]; applicant
       });
     }
   });
-  return { jobs, applicants };
+  return { jobs, applicants, events: sampleEvents(applicants) };
+}
+
+/** 예시 지원자의 단계 이동 이력을 지원일과 현재 단계 진입일 사이에 고르게 펼친다 */
+function sampleEvents(apps: RecruitApplicant[]): RecruitEvent[] {
+  const out: RecruitEvent[] = [];
+  const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const plus = (a: string, n: number) => toYMD(new Date(Date.parse(a + "T00:00:00") + n * 86400000));
+  for (const a of apps) {
+    const base = { applicantId: a.id, jobId: a.jobId, source: a.source };
+    out.push({ ...base, kind: "applied", stage: "applied", at: a.appliedAt });
+    const k = STAGE_INDEX[a.stage];
+    const span = Math.max(0, days(a.appliedAt, a.stageSince));
+    for (let i = 1; i <= k; i++) out.push({ ...base, kind: "stage", stage: STAGES[i].key, at: i === k ? a.stageSince : plus(a.appliedAt, Math.round((span * i) / k)) });
+    if (a.status === "rejected" || a.status === "withdrawn") out.push({ ...base, kind: a.status, stage: a.stage, at: a.stageSince });
+  }
+  return out;
 }
