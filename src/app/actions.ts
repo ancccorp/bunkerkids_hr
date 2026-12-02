@@ -12,6 +12,8 @@ import { annualBalance, documentSteps, findApprover, getDocument, getLeaveReques
 import { DEFAULT_SETTINGS, setSetting, type SettingKey } from "@/lib/settings";
 import { buildPayslip, certificateSnapshot } from "@/lib/hr";
 import { audit } from "@/lib/audit";
+import { FIELDS, planImport, STAGE_CHOICES, type ImportRow, type StageChoice } from "@/lib/recruiting";
+import { applyImport, lastImport, loadRecruiting, setJobDetails } from "@/lib/recruiting-db";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k));
@@ -27,7 +29,7 @@ export async function devLogin(formData: FormData) {
   const user = await getUser(num(formData, "userId"));
   if (!user || user.status === "퇴사") throw new Error("구성원을 찾을 수 없습니다.");
   await setSession(user.id);
-  redirect("/");
+  redirect("/start");
 }
 
 export async function logout() {
@@ -75,7 +77,7 @@ export async function passwordLogin(formData: FormData) {
   }
   await run("DELETE FROM login_attempts WHERE email = ?", email);
   await setSession(user.id);
-  redirect("/");
+  redirect("/start");
 }
 
 export async function signup(formData: FormData) {
@@ -110,7 +112,7 @@ export async function signup(formData: FormData) {
           name, email, today(), hash);
       });
       await setSession(id);
-      redirect("/");
+      redirect("/start");
     }
   }
 
@@ -616,4 +618,59 @@ export async function setRole(formData: FormData) {
   await run("UPDATE users SET role = ? WHERE id = ?", role, user.id);
   await audit(me, "role.change", `권한 ${role === "admin" ? "부여" : "회수"}: ${user.name} (${user.role} → ${role})`, { type: "user", id: user.id });
   refreshAll();
+}
+
+// ── 채용 현황 (나인하이어 엑셀 업로드) ─────────────────────
+
+export type RecruitImportInput = {
+  fileName: string;
+  rowCount: number;
+  rows: ImportRow[];
+  stageMap: Record<string, StageChoice>;
+  columns: Record<string, string>;
+  full: boolean;
+};
+export type RecruitImportResult = { ok: true; added: number; moved: number; removed: number; applicants: number } | { ok: false; error: string };
+
+const MAX_IMPORT_ROWS = 5000;
+const clip = (v: unknown, n = 200) => String(v ?? "").slice(0, n);
+const CHOICES = new Set<string>(STAGE_CHOICES.map((c) => c[0]));
+
+export async function importRecruiting(input: RecruitImportInput): Promise<RecruitImportResult> {
+  const me = await requireAdmin();
+  if (!Array.isArray(input?.rows) || input.rows.length === 0) return { ok: false, error: "읽은 지원자가 없어요." };
+  if (input.rows.length > MAX_IMPORT_ROWS) return { ok: false, error: `한 번에 ${MAX_IMPORT_ROWS}명까지 올릴 수 있어요.` };
+  const rows: ImportRow[] = input.rows.map((r) => ({
+    name: clip(r?.name, 100), job: clip(r?.job), step: clip(r?.step, 100), status: clip(r?.status, 100),
+    source: clip(r?.source, 100), applied: clip(r?.applied, 40), key: clip(r?.key, 40),
+  }));
+  const stageMap: Record<string, StageChoice> = {};
+  for (const [k, v] of Object.entries(input.stageMap ?? {}).slice(0, 300)) if (CHOICES.has(v)) stageMap[clip(k, 100)] = v;
+  const columns: Record<string, string> = {};
+  for (const f of FIELDS) columns[f.key] = clip(input.columns?.[f.key], 100);
+
+  const stamp = nowStamp();
+  const plan = await tx(async () => {
+    const prev = await loadRecruiting({ includeClosed: true });
+    const p = planImport(prev, rows, stageMap, !!input.full, today());
+    const old = (await lastImport())?.config.stages ?? {};
+    await applyImport(p, {
+      fileName: clip(input.fileName) || "업로드", rowCount: Number(input.rowCount) || rows.length,
+      config: { columns, stages: { ...old, ...p.usedStages } }, actor: me, stamp,
+    });
+    return p;
+  });
+  await audit(me, "recruit.import",
+    `채용 엑셀 반영: ${clip(input.fileName)} · 지원자 ${plan.applicants.length}명 (신규 ${plan.added}, 변경 ${plan.moved}, 삭제 ${plan.removed.length})`);
+  revalidatePath("/recruiting");
+  return { ok: true, added: plan.added, moved: plan.moved, removed: plan.removed.length, applicants: plan.applicants.length };
+}
+
+export async function updateRecruitJob(formData: FormData) {
+  const me = await requireAdmin();
+  const id = str(formData, "id");
+  const headcount = Math.max(0, Math.min(999, Math.floor(num(formData, "headcount")) || 0));
+  await setJobDetails(id, str(formData, "team").slice(0, 50), headcount);
+  await audit(me, "recruit.job", `채용 공고 정보 수정: 목표 ${headcount}명`);
+  revalidatePath("/recruiting");
 }

@@ -53,7 +53,7 @@ export async function GET(req: Request) {
   }
   if (!user) return fail(req, "not_member");
 
-  const res = NextResponse.redirect(new URL("/", req.url));
+  const res = NextResponse.redirect(new URL("/start", req.url));
   res.cookies.delete("hr_oauth_state");
   res.cookies.set("hr_session", createSessionValue(user.id), {
     httpOnly: true,

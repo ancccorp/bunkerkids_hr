@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  BriefcaseBusiness,
   CalendarCheck,
   LayoutDashboard,
   Clock,
@@ -56,6 +57,7 @@ export function Sidebar({
   ];
   const admin: Item[] = [
     ...(isAdmin ? [{ href: "/admin", label: "관리자 센터", icon: LayoutDashboard }] : []),
+    ...(isAdmin ? [{ href: "/recruiting", label: "채용 현황", icon: BriefcaseBusiness }] : []),
     ...(isAdmin ? [{ href: "/people/manage", label: "구성원 관리", icon: UserCog }] : []),
     ...(isAdmin || isApprover ? [{ href: "/time-off/manage", label: "휴가 관리", icon: CalendarCheck }] : []),
     ...(isAdmin ? [{ href: "/settings", label: "설정", icon: Settings }] : []),

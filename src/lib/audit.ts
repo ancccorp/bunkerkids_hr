@@ -36,4 +36,5 @@ export const AUDIT_GROUPS: Record<string, string> = {
   contract: "전자계약",
   certificate: "증명서",
   settings: "설정",
+  recruit: "채용",
 };

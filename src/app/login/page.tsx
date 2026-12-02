@@ -19,7 +19,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; signed?: string }> }) {
-  if (await sessionUser()) redirect("/");
+  if (await sessionUser()) redirect("/start");
   const { error, signed } = await searchParams;
   const mode = authMode();
   const users = mode === "dev" ? await listUsers({ statuses: ["재직", "수습", "휴직", "퇴사예정"] }) : [];
@@ -33,13 +33,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <div>
           <h2 className="text-[34px] font-bold leading-tight tracking-tight">
-            근무, 휴가, 급여까지
+            HR부터 채용까지
             <br />
-            한 곳에서.
+            한 번의 로그인으로.
           </h2>
-          <p className="mt-4 max-w-sm text-ink-300">휴가 신청과 결재, 전자계약, 임금명세서, 증명서 발급을 벙커키즈 HR에서 처리하세요.</p>
+          <p className="mt-4 max-w-sm text-ink-300">로그인한 뒤 벙커키즈 HR(근무·휴가·급여)과 채용 현황(나인하이어 파이프라인) 중 하나를 골라 들어가요.</p>
           <div className="mt-10 grid max-w-md grid-cols-3 gap-3 text-sm">
-            {["연차 자동 산정", "전자 결재", "임금명세서"].map((x) => (
+            {["전자 결재", "임금명세서", "채용 현황"].map((x) => (
               <div key={x} className="rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-ink-200">
                 {x}
               </div>

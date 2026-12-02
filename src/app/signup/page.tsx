@@ -15,7 +15,7 @@ const ERRORS: Record<string, string> = {
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string; done?: string }> }) {
   if (authMode() !== "password") redirect("/login");
-  if (await sessionUser()) redirect("/");
+  if (await sessionUser()) redirect("/start");
   const { error, done } = await searchParams;
   const domain = allowedDomain();
 
